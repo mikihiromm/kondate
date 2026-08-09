@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" rx="40" fill="#fbf6ec"/>
+  <rect x="10" y="10" width="160" height="160" rx="32" fill="#f3ead7"/>
+  <!-- plate -->
+  <circle cx="90" cy="98" r="58" fill="#fffdf8" stroke="#e2d6bf" stroke-width="4"/>
+  <circle cx="90" cy="98" r="44" fill="none" stroke="#eadfc7" stroke-width="3"/>
+  <!-- tomato -->
+  <circle cx="72" cy="88" r="16" fill="#c8543a"/>
+  <path d="M72 74 l-4 -6 M72 74 l4 -6 M72 74 l0 -7" stroke="#5c7a4a" stroke-width="3" stroke-linecap="round"/>
+  <!-- egg yolk -->
+  <ellipse cx="108" cy="86" rx="17" ry="14" fill="#fff"/>
+  <circle cx="108" cy="86" r="7" fill="#e8a838"/>
+  <!-- carrot -->
+  <path d="M78 108 l18 24 l-22 -6 z" fill="#e07b39"/>
+  <path d="M78 108 l-3 -6 M82 107 l0 -7 M86 108 l3 -6" stroke="#5c7a4a" stroke-width="3" stroke-linecap="round"/>
+  <!-- leaf / greens -->
+  <path d="M112 112 q14 -6 20 6 q-14 8 -20 -6 z" fill="#5c7a4a"/>
+  <path d="M116 114 q8 0 12 6" stroke="#eaf0e2" stroke-width="2" fill="none"/>
+  <!-- chopsticks -->
+  <rect x="30" y="150" width="120" height="5" rx="2.5" fill="#a8402a" transform="rotate(-8 90 152)"/>
+  <rect x="30" y="158" width="120" height="5" rx="2.5" fill="#c8543a" transform="rotate(-8 90 160)"/>
+</svg>
