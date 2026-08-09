@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>れいぞうこ献立 — 冷蔵庫から3つの献立</title>
+<style>
+  :root{
+    --paper:#fbf6ec;
+    --paper-2:#f3ead7;
+    --ink:#33291f;
+    --ink-soft:#6b5d4c;
+    --line:#e2d6bf;
+    --tomato:#c8543a;
+    --tomato-d:#a8402a;
+    --leaf:#5c7a4a;
+    --leaf-soft:#eaf0e2;
+    --egg:#e8a838;
+    --egg-soft:#faf0d7;
+    --card:#fffdf8;
+    --shadow:0 2px 0 #e7dcc4, 0 10px 24px -14px rgba(80,60,30,.5);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic UI",system-ui,sans-serif;
+    font-size:17px;line-height:1.7;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 16px 120px}
+
+  /* ---- header ---- */
+  header.top{
+    text-align:center;padding:26px 16px 14px;
+  }
+  .logo{
+    display:inline-flex;align-items:center;gap:10px;
+    font-weight:800;font-size:15px;letter-spacing:.04em;color:var(--tomato-d);
+    background:var(--egg-soft);border:2px solid var(--egg);
+    padding:6px 14px;border-radius:999px;
+  }
+  h1{
+    font-size:30px;line-height:1.35;margin:14px 0 6px;font-weight:800;letter-spacing:.01em;
+  }
+  h1 .u{
+    background:linear-gradient(transparent 62%, #f5d38f 62%);
+    padding:0 2px;
+  }
+  .sub{color:var(--ink-soft);font-size:15px;margin:0}
+
+  /* ---- steps nav ---- */
+  .stepbar{
+    display:flex;gap:6px;justify-content:center;flex-wrap:wrap;
+    margin:18px 0 6px;
+  }
+  .stepbar b{
+    font-size:12.5px;color:var(--ink-soft);background:var(--paper-2);
+    border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-weight:700;
+  }
+
+  /* ---- panel ---- */
+  .panel{
+    background:var(--card);border:2px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:20px;margin:16px 0;
+  }
+  .panel h2{
+    font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:9px;
+  }
+  .panel h2 .n{
+    width:28px;height:28px;flex:0 0 28px;border-radius:50%;
+    background:var(--tomato);color:#fff;font-size:15px;font-weight:800;
+    display:grid;place-items:center;
+  }
+  .panel .hint{color:var(--ink-soft);font-size:14px;margin:2px 0 14px}
+
+  /* ---- step1 photo ---- */
+  .drop{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:2px dashed var(--egg);border-radius:14px;background:var(--egg-soft);
+    padding:26px 16px;text-align:center;cursor:pointer;transition:.15s;
+  }
+  .drop *{max-width:100%}
+  .drop:hover{background:#f6e6c2}
+  .drop .big{font-size:40px;line-height:1}
+  .drop p{margin:8px 0 2px;font-weight:700}
+  .drop small{color:var(--ink-soft)}
+  #shot{display:none}
+  .preview{margin-top:12px;display:none}
+  .preview img{width:100%;max-height:230px;object-fit:cover;border-radius:12px;border:2px solid var(--line)}
+
+  .quickadd{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .quickadd button{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink-soft);
+  }
+  .quickadd button:hover{border-color:var(--egg);background:var(--egg-soft);color:var(--tomato-d)}
+
+  .member{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+  .memberlink{
+    border:0;background:none;color:var(--ink-soft);font-size:14px;font-weight:700;
+    cursor:pointer;font-family:inherit;padding:4px 0;text-decoration:underline;
+  }
+  .memberpanel{display:none;margin-top:8px;background:var(--egg-soft);border-radius:12px;padding:14px}
+  .memberpanel.open{display:block}
+
+  .or{ text-align:center;color:var(--ink-soft);font-size:13px;margin:12px 0 8px;
+       display:flex;align-items:center;gap:10px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .foods{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{
+    background:var(--leaf-soft);border:1.5px solid #cddabf;color:var(--leaf);
+    border-radius:999px;padding:6px 12px 6px 13px;font-size:14.5px;font-weight:700;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .chip button{border:0;background:none;color:var(--leaf);font-size:16px;cursor:pointer;line-height:1;padding:0}
+  .addrow{display:flex;gap:8px;margin-top:12px}
+  .addrow input{
+    flex:1;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;
+    background:#fff;font-family:inherit;
+  }
+  .addrow input:focus{outline:none;border-color:var(--egg)}
+
+  /* ---- conditions ---- */
+  .conds{display:flex;flex-wrap:wrap;gap:9px}
+  .toggle{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    border:2px solid var(--line);border-radius:12px;padding:10px 13px;
+    font-weight:700;font-size:15px;background:#fff;user-select:none;transition:.12s;
+  }
+  .toggle .ic{font-size:18px}
+  .toggle.on{border-color:var(--tomato);background:#fdeee9;color:var(--tomato-d)}
+  .budget{
+    display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;
+  }
+  .budget label{font-weight:700}
+  .budget input[type=range]{flex:1;min-width:150px;accent-color:var(--tomato)}
+  .budget .val{font-weight:800;color:var(--tomato-d);min-width:92px;text-align:right}
+
+  .rangebar{display:flex;gap:8px;margin-top:14px}
+  .rangebar button{
+    flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;
+    padding:11px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);
+  }
+  .rangebar button.on{border-color:var(--leaf);background:var(--leaf-soft);color:var(--leaf)}
+
+  /* ---- big button ---- */
+  .go{
+    width:100%;border:0;border-radius:16px;cursor:pointer;font-family:inherit;
+    background:var(--tomato);color:#fff;font-size:20px;font-weight:800;
+    padding:17px;box-shadow:0 4px 0 var(--tomato-d);transition:.08s;letter-spacing:.02em;
+  }
+  .go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tomato-d)}
+  .go.small{font-size:16px;padding:12px;box-shadow:0 3px 0 var(--tomato-d)}
+
+  /* ---- results ---- */
+  #results{display:none}
+  .sort{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .sort span{font-size:14px;color:var(--ink-soft);font-weight:700}
+  .sort button{
+    border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink-soft);
+  }
+  .sort button.on{border-color:var(--egg);background:var(--egg-soft);color:var(--tomato-d)}
+
+  .meal{
+    background:var(--card);border:2px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);margin:14px 0;overflow:hidden;
+  }
+  .meal .head{
+    padding:15px 18px;background:var(--paper-2);border-bottom:2px solid var(--line);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  }
+  .meal .head h3{margin:0;font-size:20px;font-weight:800}
+  .meal .head .emo{font-size:30px;line-height:1}
+  .stats{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 4px}
+  .stat{
+    font-size:13px;font-weight:700;border-radius:9px;padding:5px 10px;
+    background:var(--paper);border:1px solid var(--line);color:var(--ink-soft);
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .stat b{color:var(--ink);font-size:14px}
+  .meal .body{padding:6px 18px 18px}
+  .meal details{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px}
+  .meal summary{cursor:pointer;font-weight:800;color:var(--tomato-d);font-size:15px;padding:6px 0;list-style:none}
+  .meal summary::-webkit-details-marker{display:none}
+  .meal summary::before{content:"▸ ";color:var(--egg)}
+  .meal details[open] summary::before{content:"▾ "}
+  .meal h4{margin:10px 0 4px;font-size:14px;color:var(--leaf);font-weight:800}
+  .meal ul,.meal ol{margin:4px 0 8px;padding-left:1.3em}
+  .meal li{margin:3px 0}
+  .kid{
+    background:var(--leaf-soft);border:1.5px solid #cddabf;border-radius:12px;
+    padding:11px 14px;margin:10px 18px 16px;font-size:14.5px;
+  }
+  .kid b{color:var(--leaf)}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 16px}
+  .rowbtns button{
+    border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);
+  }
+  .rowbtns button.pick.on{border-color:var(--tomato);background:#fdeee9;color:var(--tomato-d)}
+
+  /* ---- extra tools ---- */
+  .tool{
+    background:var(--card);border:2px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:18px;margin:14px 0;
+  }
+  .tool h3{margin:0 0 4px;font-size:17px;display:flex;gap:8px;align-items:center}
+  .tool .hint{color:var(--ink-soft);font-size:13.5px;margin:0 0 12px}
+  .shop{list-style:none;padding:0;margin:0}
+  .shop li{
+    display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:16px;
+  }
+  .shop li:last-child{border:0}
+  .shop input{width:20px;height:20px;accent-color:var(--leaf)}
+  .shop .amt{margin-left:auto;color:var(--ink-soft);font-size:14px;font-weight:700}
+  .leftover-row{display:flex;gap:8px}
+  .leftover-row select,.leftover-row input{
+    border:2px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit;background:#fff;flex:1;
+  }
+  .leftover-out{margin-top:12px;display:none}
+  .leftover-out .idea{background:var(--paper-2);border-radius:10px;padding:10px 13px;margin:6px 0;font-size:14.5px}
+
+  textarea.prompt{
+    width:100%;min-height:150px;border:2px solid var(--line);border-radius:12px;
+    padding:12px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;
+    background:#fdfbf5;line-height:1.55;resize:vertical;
+  }
+  .copybtn{margin-top:8px}
+
+  .actionbar{
+    display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px;
+  }
+  .actionbar button{
+    flex:1;min-width:150px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);
+    border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;
+  }
+  .actionbar button.ghost{background:#fff;color:var(--ink)}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;
+    font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;font-size:15px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .foot{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:30px}
+
+  /* ================= PRINT ================= */
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff;font-size:12px}
+    .wrap{max-width:none;padding:0}
+    .no-print{display:none !important}
+    .panel,.meal,.tool{box-shadow:none;break-inside:avoid}
+    #printsheet{display:block !important}
+    #app{display:none}
+  }
+  #printsheet{display:none}
+  /* print sheet layout */
+  #printsheet .p-head{text-align:center;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+  #printsheet .p-head h1{font-size:22px;margin:0}
+  #printsheet .p-head p{margin:2px 0 0;font-size:12px;color:#555}
+  #printsheet .p-meal{border:1.5px solid #999;border-radius:8px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}
+  #printsheet .p-meal h3{margin:0 0 4px;font-size:15px}
+  #printsheet .p-stat{display:inline-block;font-size:11px;border:1px solid #bbb;border-radius:5px;padding:2px 7px;margin:0 4px 4px 0}
+  #printsheet .p-cols{display:flex;gap:14px;margin-top:6px}
+  #printsheet .p-cols>div{flex:1}
+  #printsheet .p-cols h4{margin:0 0 2px;font-size:12px;border-bottom:1px solid #ccc}
+  #printsheet .p-cols ul,#printsheet .p-cols ol{margin:2px 0;padding-left:1.2em;font-size:11.5px}
+  #printsheet .p-kid{font-size:11px;background:#f0f0f0;border-radius:5px;padding:4px 8px;margin-top:5px}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="wrap">
+    <header class="top">
+      <div class="logo">🍳 れいぞうこ献立</div>
+      <h1>今ある食材から、<br><span class="u">今夜の献立を3つ</span></h1>
+      <p class="sub">食材を入れる → 条件をえらぶ → 献立・買い物リスト・印刷まで</p>
+    </header>
+
+    <div class="stepbar no-print">
+      <b>① 食材</b><b>② 条件</b><b>③ 献立3つ</b><b>④ 子ども向け</b>
+      <b>⑤ あと2日分</b><b>⑥ 買い物リスト</b><b>⑦ 1週間分</b><b>⑧ 予算</b>
+      <b>⑨ 作り置き</b><b>⑩ 使い切り</b>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="panel">
+      <h2><span class="n">1</span>今ある食材を教えてください</h2>
+      <p class="hint">冷蔵庫や買ってきた物から、使いたい食材を入れてください。よく使う物はボタンでも足せます。</p>
+
+      <div class="addrow">
+        <input id="addfood" type="text" placeholder="食材を入れる（例：にんじん）">
+        <button class="go small no-print" style="width:auto;padding:10px 16px" onclick="addFood()">足す</button>
+      </div>
+
+      <div class="quickadd no-print" id="quickadd"></div>
+
+      <div class="or">今ある食材（消したり足したりできます）</div>
+      <div class="foods" id="foods"></div>
+
+      <!-- 写真の入り口（メンバー/有料版でひらく） -->
+      <div class="member no-print" id="memberBox">
+        <button class="memberlink" onclick="toggleMember()">🔑 メンバーの方はこちら（写真で読み取り）</button>
+        <div class="memberpanel" id="memberPanel">
+          <p class="hint" style="margin:2px 0 8px">合言葉を入れると、写真から食材を読み取れます。</p>
+          <div class="addrow">
+            <input id="passcode" type="text" placeholder="合言葉">
+            <button class="go small" style="width:auto;padding:10px 16px" onclick="checkPass()">ひらく</button>
+          </div>
+          <div id="photoArea" style="display:none;margin-top:12px">
+            <label class="drop" for="shot">
+              <div class="big">📷</div>
+              <p>写真をとる / えらぶ</p>
+              <small>冷蔵庫でも、買ってきた物でもOK</small>
+            </label>
+            <input type="file" id="shot" accept="image/*" capture="environment">
+            <div class="preview" id="preview"><img id="previmg" alt="食材の写真"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="panel">
+      <h2><span class="n">2</span>今日の条件は？</h2>
+      <p class="hint">えらんだ条件に合う献立だけを出します。何も選ばなくてもOK。</p>
+      <div class="conds" id="conds">
+        <label class="toggle" data-c="time"><span class="ic">⏱️</span>30分以内</label>
+        <label class="toggle" data-c="wash"><span class="ic">🧽</span>洗い物少なめ</label>
+        <label class="toggle" data-c="kid"><span class="ic">🧒</span>子ども向け</label>
+        <label class="toggle" data-c="stock"><span class="ic">🥡</span>作り置きできる</label>
+      </div>
+      <div class="budget">
+        <label>💰 予算</label>
+        <input type="range" id="budget" min="300" max="2000" step="50" value="2000">
+        <span class="val" id="budgetval">上限なし</span>
+      </div>
+
+      <div style="border-top:1px dashed var(--line);margin-top:16px;padding-top:14px">
+        <div style="font-weight:800;margin-bottom:2px">🚫 除きたいもの（アレルギー）</div>
+        <p class="hint" style="margin:2px 0 10px">選んだ材料を使う献立は、候補から外します。</p>
+        <div class="conds" id="allergyTags">
+          <label class="toggle allergy" data-a="卵"><span class="ic">🥚</span>卵</label>
+          <label class="toggle allergy" data-a="乳"><span class="ic">🥛</span>乳</label>
+          <label class="toggle allergy" data-a="小麦"><span class="ic">🌾</span>小麦</label>
+          <label class="toggle allergy" data-a="そば"><span class="ic">🍜</span>そば</label>
+          <label class="toggle allergy" data-a="落花生"><span class="ic">🥜</span>落花生</label>
+          <label class="toggle allergy" data-a="えび"><span class="ic">🦐</span>えび</label>
+          <label class="toggle allergy" data-a="かに"><span class="ic">🦀</span>かに</label>
+        </div>
+        <div class="addrow">
+          <input id="addAllergy" type="text" placeholder="ほかに除きたい物（例：いか）">
+          <button class="go small no-print" style="width:auto;padding:10px 16px" onclick="addAllergy()">足す</button>
+        </div>
+        <div class="foods" id="allergyExtra" style="margin-top:10px"></div>
+      </div>
+
+      <div class="rangebar">
+        <button class="on" data-r="1" onclick="setRange(1,this)">今日 1日分</button>
+        <button data-r="7" onclick="setRange(7,this)">1週間分（7日）</button>
+      </div>
+    </section>
+
+    <button class="go no-print" onclick="cook()">🍽️ 献立を出す</button>
+
+    <!-- RESULTS -->
+    <div id="results">
+      <div class="panel" style="margin-top:22px">
+        <h2><span class="n">3</span><span id="resTitle">今日の献立 3つ</span></h2>
+        <p class="hint">気に入ったものを「これにする」でえらぶと、買い物リストと印刷に反映されます。</p>
+        <div class="sort no-print">
+          <span>並べ替え：</span>
+          <button class="on" data-s="wash" onclick="sortMeals('wash',this)">🧽 洗い物が少ない順</button>
+          <button data-s="time" onclick="sortMeals('time',this)">⏱️ 早い順</button>
+          <button data-s="cost" onclick="sortMeals('cost',this)">💰 安い順</button>
+          <button data-s="kcal" onclick="sortMeals('kcal',this)">🔥 カロリー低い順</button>
+        </div>
+        <div id="mealList"></div>
+      </div>
+
+      <!-- 6 shopping -->
+      <div class="tool">
+        <h3>🛒 <span>買い物リスト</span><span style="font-size:13px;color:var(--ink-soft);font-weight:600">（⑥）</span></h3>
+        <p class="hint">えらんだ献立に足りない食材だけ集めました。冷蔵庫にある物は除いています。</p>
+        <ul class="shop" id="shopList"><li style="color:var(--ink-soft)">上で「これにする」を選ぶと出ます。</li></ul>
+      </div>
+
+      <!-- 10 leftover -->
+      <div class="tool">
+        <h3>♻️ <span>余った食材の使い切り</span><span style="font-size:13px;color:var(--ink-soft);font-weight:600">（⑩）</span></h3>
+        <p class="hint">中途半端に余った物から、使い切りのアイデアを逆引きします。</p>
+        <div class="leftover-row">
+          <select id="leftoverSel"></select>
+          <button class="go small" style="width:auto;padding:10px 16px" onclick="useUp()">アイデア</button>
+        </div>
+        <div class="leftover-out" id="leftoverOut"></div>
+      </div>
+
+      <!-- infographic prompt -->
+      <div class="tool no-print">
+        <h3>🎨 <span>インフォグラフィック用プロンプト（A4印刷向け）</span></h3>
+        <p class="hint">選んだ献立を、画像生成AIで「A4に印刷できるかわいい献立表」にする指示文です。材料・作り方の手順も必ず入る内容になっています。コピーして使えます。</p>
+        <textarea class="prompt" id="promptBox" readonly></textarea>
+        <button class="go small copybtn" style="width:auto;padding:10px 18px" onclick="copyPrompt()">📋 コピーする</button>
+      </div>
+
+      <!-- print -->
+      <div class="actionbar no-print">
+        <button onclick="doPrint()">🖨️ A4で印刷する（冷蔵庫に貼れます）</button>
+        <button class="ghost" onclick="location.reload()">↻ 最初からやり直す</button>
+      </div>
+    </div>
+
+    <p class="foot no-print">※ 食材を入れて使う無料版と、合言葉で写真から読み取るメンバー版があります。</p>
+  </div>
+</div>
+
+<!-- ============ PRINT SHEET ============ -->
+<div id="printsheet"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DUMMY DATA =================
+   あとで Claude API の戻り値をこの形に合わせれば、そのまま動きます。 */
+const DETECTED = ["たまご","キャベツ","豚こま肉","にんじん","玉ねぎ","牛乳","豆腐","ピーマン"];
+// 手入力版：最初は空。写真読み取り(メンバー)でここに入る想定。
+const QUICK = ["たまご","キャベツ","にんじん","玉ねぎ","豚こま肉","鶏肉","豆腐","じゃがいも","ピーマン","牛乳","トマト","もやし"];
+
+const RECIPES = [
+  {
+    id:"r1", name:"豚こまとキャベツの生姜炒め", emoji:"🥬",
+    time:15, wash:2, cost:480, kcal:520, protein:28,
+    stock:true, kidFriendly:false, allergens:["小麦"],
+    uses:["豚こま肉","キャベツ","にんじん","玉ねぎ"],
+    need:[{n:"生姜",a:"1かけ"},{n:"しょうゆ",a:"大さじ1"}],
+    ing:[["豚こま肉","150g"],["キャベツ","200g"],["にんじん","40g"],["玉ねぎ","1/2個"],["生姜","1かけ"],["しょうゆ","大さじ1"],["みりん","大さじ1"],["油","小さじ1"]],
+    steps:["野菜を食べやすく切る","フライパンで豚肉を炒める","野菜を加えて炒める","調味料をからめて完成"],
+    kid:"生姜を抜いて、少し甘めのたれ（みりん多め）にすると子どもも食べやすい。にんじんは細めに切ると◎"
+  },
+  {
+    id:"r2", name:"ふわふわ豆腐ハンバーグ", emoji:"🍔",
+    time:25, wash:3, cost:520, kcal:410, protein:24,
+    stock:true, kidFriendly:true, allergens:["卵","小麦"],
+    uses:["豆腐","たまご","玉ねぎ","にんじん"],
+    need:[{n:"パン粉",a:"大さじ3"},{n:"ケチャップ",a:"適量"}],
+    ing:[["豆腐","150g"],["合いびき肉","150g"],["たまご","1個"],["玉ねぎ","1/2個"],["にんじん","30g"],["パン粉","大さじ3"],["ケチャップ","大さじ2"]],
+    steps:["玉ねぎ・にんじんをみじん切りにする","材料を全部混ねてこねる","小判形にして両面を焼く","ふたをして蒸し焼き","ケチャップソースをかける"],
+    kid:"にんじんをすりおろして混ぜ込むと、野菜嫌いでも気づかず食べられる。形を小さめの丸にすると食べやすい"
+  },
+  {
+    id:"r3", name:"具だくさん野菜スープ", emoji:"🥣",
+    time:20, wash:1, cost:360, kcal:180, protein:9,
+    stock:true, kidFriendly:true, allergens:[],
+    uses:["キャベツ","にんじん","玉ねぎ","豆腐"],
+    need:[{n:"コンソメ",a:"1個"}],
+    ing:[["キャベツ","150g"],["にんじん","50g"],["玉ねぎ","1/2個"],["豆腐","100g"],["コンソメ","1個"],["水","500g"]],
+    steps:["野菜を一口大に切る","鍋に水と野菜を入れて煮る","やわらかくなったらコンソメを入れる","豆腐を加えてひと煮立ち"],
+    kid:"野菜を小さめに切ると食べやすい。仕上げに少しだけバターを落とすとコクが出て子ども受け◎"
+  },
+  {
+    id:"r4", name:"ピーマンとたまごの塩炒め", emoji:"🫑",
+    time:10, wash:1, cost:280, kcal:240, protein:12,
+    stock:false, kidFriendly:false, allergens:["卵"],
+    uses:["ピーマン","たまご"],
+    need:[{n:"鶏がらスープの素",a:"小さじ1"}],
+    ing:[["ピーマン","3個"],["たまご","2個"],["鶏がらスープの素","小さじ1"],["油","小さじ2"],["塩こしょう","少々"]],
+    steps:["ピーマンを細切りにする","たまごを溶いて半熟に炒め、取り出す","ピーマンを炒める","たまごを戻し味付けして完成"],
+    kid:"ピーマンは細く切って甘めのたまごと合わせると苦みが和らぐ。ケチャップを添えても"
+  },
+  {
+    id:"r5", name:"にんじんしりしり", emoji:"🥕",
+    time:12, wash:1, cost:230, kcal:190, protein:8,
+    stock:true, kidFriendly:true, allergens:["卵"],
+    uses:["にんじん","たまご"],
+    need:[{n:"ツナ缶",a:"1缶"}],
+    ing:[["にんじん","1本(150g)"],["たまご","1個"],["ツナ缶","1缶"],["しょうゆ","小さじ1"],["油","小さじ1"]],
+    steps:["にんじんを千切りにする","油で炒める","ツナを加える","溶き卵を回し入れて味付け"],
+    kid:"甘みがあって子どもが好きな一品。卵多めにするとまろやかに"
+  },
+  {
+    id:"r6", name:"キャベツたっぷりお好み焼き", emoji:"🥞",
+    time:22, wash:2, cost:440, kcal:480, protein:18,
+    stock:false, kidFriendly:true, allergens:["卵","小麦"],
+    uses:["キャベツ","たまご","豚こま肉"],
+    need:[{n:"小麦粉",a:"100g"},{n:"ソース",a:"適量"}],
+    ing:[["キャベツ","200g"],["たまご","2個"],["豚こま肉","80g"],["小麦粉","100g"],["水","120g"],["ソース","適量"]],
+    steps:["キャベツを千切りにする","粉・水・卵・キャベツを混ぜる","豚肉をのせて両面焼く","ソースをぬって完成"],
+    kid:"子どもと一緒に生地を混ぜても楽しい。ソースは少なめ＆マヨで甘めに"
+  }
+];
+
+/* ================= STATE ================= */
+let foods = [];
+let AI_RECIPES = null;   // 写真からAIが作った献立（あればこちらを使う）
+let conds = {time:false,wash:false,kid:false,stock:false};
+let budget = 2000;         // 2000 = 上限なし
+let allergies = new Set(); // 除きたいアレルゲン
+let rangeDays = 1;
+let currentMeals = [];
+let picked = new Set();
+let sortKey = "wash";
+
+/* ================= STEP1 ================= */
+let memberPass = "";   // ひらいた合言葉を覚えておく
+const shot = document.getElementById('shot');
+shot.addEventListener('change', async (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f);
+  document.getElementById('previmg').src = url;
+  document.getElementById('preview').style.display='block';
+
+  toast("写真を読み取っています…（少し待ってね）");
+  try{
+    const b64 = await fileToBase64(f);
+    const res = await fetch('/.netlify/functions/kondate', {
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify({
+        passcode: memberPass,
+        image: b64,
+        mediaType: f.type || 'image/jpeg',
+        allergies: [...allergies]
+      })
+    });
+    const data = await res.json();
+    if(!res.ok){ toast(data.error || "読み取りに失敗しました"); return; }
+
+    // 食材を反映
+    if(Array.isArray(data.foods)){
+      data.foods.forEach(d=>{ if(!foods.includes(d)) foods.push(d); });
+      renderFoods();
+    }
+    // AIが作った献立があれば、見本の代わりに使う
+    if(Array.isArray(data.recipes) && data.recipes.length){
+      AI_RECIPES = data.recipes.map((r,i)=>({id:"ai"+i, ...r}));
+      toast("写真から食材と献立を読み取りました！");
+    }else{
+      toast("食材を読み取りました。「献立を出す」を押してください");
+    }
+  }catch(err){
+    toast("通信でエラーが出ました");
+  }
+});
+
+// 画像をbase64（データ部分だけ）に変換
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(String(r.result).split(',')[1]);
+    r.onerror=()=>reject(new Error("read failed"));
+    r.readAsDataURL(file);
+  });
+}
+
+/* クイック追加ボタン */
+function renderQuick(){
+  const box=document.getElementById('quickadd');
+  box.innerHTML = QUICK.map(q=>`<button onclick="quickAdd('${q}')">＋ ${q}</button>`).join('');
+}
+function quickAdd(name){
+  if(!foods.includes(name)) foods.push(name);
+  renderFoods();
+}
+
+/* メンバー（写真）欄の開閉と合言葉 */
+function toggleMember(){
+  document.getElementById('memberPanel').classList.toggle('open');
+}
+function checkPass(){
+  const v=document.getElementById('passcode').value.trim();
+  if(!v){ toast("合言葉を入れてください"); return; }
+  // 正しいかどうかは受付係(サーバー)が判定します。ここでは開くだけ。
+  memberPass = v;
+  document.getElementById('photoArea').style.display='block';
+  toast("写真の読み取りがひらきました");
+}
+
+function renderFoods(){
+  const box=document.getElementById('foods'); box.innerHTML='';
+  if(!foods.length){
+    box.innerHTML='<span style="color:var(--ink-soft);font-size:14px">まだ食材がありません。上の欄かボタンで足してください。</span>';
+    fillLeftover(); return;
+  }
+  foods.forEach((f,i)=>{
+    const c=document.createElement('span'); c.className='chip';
+    c.innerHTML=`${f} <button title="消す" onclick="delFood(${i})">✕</button>`;
+    box.appendChild(c);
+  });
+  fillLeftover();
+}
+function delFood(i){foods.splice(i,1);renderFoods();}
+function addFood(){
+  const el=document.getElementById('addfood'); const v=el.value.trim();
+  if(!v)return; foods.push(v); el.value=''; renderFoods();
+}
+document.getElementById('addfood').addEventListener('keydown',e=>{if(e.key==='Enter')addFood();});
+
+/* ================= STEP2 ================= */
+document.querySelectorAll('#conds .toggle').forEach(t=>{
+  t.addEventListener('click',()=>{
+    const k=t.dataset.c; conds[k]=!conds[k]; t.classList.toggle('on',conds[k]);
+  });
+});
+const bslider=document.getElementById('budget');
+bslider.addEventListener('input',()=>{
+  budget=+bslider.value;
+  document.getElementById('budgetval').textContent = budget>=2000?'上限なし':budget+'円まで';
+});
+function setRange(d,btn){
+  rangeDays=d;
+  document.querySelectorAll('.rangebar button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+/* --- allergy --- */
+document.querySelectorAll('#allergyTags .allergy').forEach(t=>{
+  t.addEventListener('click',()=>{
+    const a=t.dataset.a;
+    if(allergies.has(a)){allergies.delete(a);t.classList.remove('on');}
+    else{allergies.add(a);t.classList.add('on');}
+  });
+});
+function addAllergy(){
+  const el=document.getElementById('addAllergy'); const v=el.value.trim();
+  if(!v)return; allergies.add(v); el.value=''; renderAllergyExtra();
+}
+document.getElementById('addAllergy').addEventListener('keydown',e=>{if(e.key==='Enter')addAllergy();});
+function renderAllergyExtra(){
+  const box=document.getElementById('allergyExtra'); box.innerHTML='';
+  const fixed=["卵","乳","小麦","そば","落花生","えび","かに"];
+  [...allergies].filter(a=>!fixed.includes(a)).forEach(a=>{
+    const c=document.createElement('span'); c.className='chip';
+    c.innerHTML=`${a} <button title="消す" onclick="delAllergy('${a}')">✕</button>`;
+    box.appendChild(c);
+  });
+}
+function delAllergy(a){allergies.delete(a);renderAllergyExtra();}
+
+/* ================= COOK (filter) ================= */
+function cook(){
+  if(!foods.length){ toast("先に食材を入れてください"); document.getElementById('addfood').focus(); return; }
+  const SOURCE = (AI_RECIPES && AI_RECIPES.length) ? AI_RECIPES : RECIPES;
+  let list=SOURCE.filter(r=>{
+    if(conds.time && r.time>30) return false;
+    if(conds.kid && !r.kidFriendly) return false;
+    if(conds.stock && !r.stock) return false;
+    if(budget<2000 && r.cost>budget) return false;
+    // アレルギー：除きたい物を含む献立、または材料名に含む献立を外す
+    for(const a of allergies){
+      if((r.allergens||[]).includes(a)) return false;
+      if(r.ing.some(i=>i[0].includes(a))) return false;
+      if(r.uses.some(u=>u.includes(a))) return false;
+    }
+    return true;
+  });
+  if(list.length<3){ // 条件がきつくても最低限出す（アレルギーだけは必ず守る）
+    list = SOURCE.filter(r=>{
+      for(const a of allergies){
+        if((r.allergens||[]).includes(a)) return false;
+        if(r.ing.some(i=>i[0].includes(a))) return false;
+        if(r.uses.some(u=>u.includes(a))) return false;
+      }
+      return true;
+    });
+    if(!list.length){ toast("除外の条件がきびしくて、出せる献立がありません"); return; }
+  }
+  currentMeals = list.slice(0, rangeDays===7?7:3);
+  picked = new Set();
+  document.getElementById('resTitle').textContent =
+     rangeDays===7 ? "1週間分の献立（7日）" : "今日の献立 3つ";
+  sortMeals(sortKey);
+  document.getElementById('results').style.display='block';
+  buildShop(); buildPrompt();
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+
+/* ================= sort + render meals ================= */
+function sortMeals(key,btn){
+  sortKey=key;
+  if(btn){document.querySelectorAll('.sort button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+  const k = {wash:'wash',time:'time',cost:'cost',kcal:'kcal'}[key];
+  currentMeals.sort((a,b)=>a[k]-b[k]);
+  renderMeals();
+}
+
+function renderMeals(){
+  const box=document.getElementById('mealList'); box.innerHTML='';
+  currentMeals.forEach((r,idx)=>{
+    const dayLabel = rangeDays===7 ? `<div style="font-size:12px;font-weight:800;color:var(--tomato-d)">${idx+1}日目</div>` : '';
+    const el=document.createElement('div'); el.className='meal';
+    el.innerHTML=`
+      <div class="head">
+        <div>${dayLabel}<h3>${r.name}</h3></div>
+        <div class="emo">${r.emoji}</div>
+      </div>
+      <div class="stats">
+        <span class="stat">⏱️ <b>${r.time}分</b></span>
+        <span class="stat">🧽 洗い物 <b>${r.wash}コ</b></span>
+        <span class="stat">💰 <b>約${r.cost}円</b></span>
+        <span class="stat">🔥 <b>${r.kcal}kcal</b></span>
+        <span class="stat">💪 たんぱく質 <b>${r.protein}g</b></span>
+        ${r.stock?'<span class="stat">🥡 作り置き<b>OK</b></span>':''}
+        ${(r.allergens&&r.allergens.length)?`<span class="stat" style="background:#fdeee9;border-color:#e8c4b8">🚫 <b>${r.allergens.join('・')}</b></span>`:'<span class="stat" style="background:var(--leaf-soft);border-color:#cddabf;color:var(--leaf)">✓ 7品目なし</span>'}
+      </div>
+      <div class="body">
+        <details><summary>材料をみる</summary>
+          <ul>${r.ing.map(i=>`<li>${i[0]}　${i[1]}</li>`).join('')}</ul>
+        </details>
+        <details><summary>作り方をみる</summary>
+          <ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+        </details>
+      </div>
+      <div class="kid"><b>🧒 子ども向けアレンジ：</b>${r.kid}</div>
+      <div class="rowbtns no-print">
+        <button class="pick ${picked.has(r.id)?'on':''}" onclick="togglePick('${r.id}',this)">
+          ${picked.has(r.id)?'✓ えらび中':'これにする'}</button>
+        <button onclick="moreDays('${r.id}')">この材料であと2日分（⑤）</button>
+      </div>`;
+    box.appendChild(el);
+  });
+}
+
+function togglePick(id,btn){
+  if(picked.has(id)){picked.delete(id);} else {picked.add(id);}
+  renderMeals(); buildShop(); buildPrompt();
+}
+
+/* ⑤ same-ingredient extra 2 days */
+function moreDays(id){
+  const SRC = (AI_RECIPES && AI_RECIPES.length) ? AI_RECIPES : RECIPES;
+  const base=SRC.find(r=>r.id===id);
+  const extra=SRC.filter(r=>r.id!==id && r.uses.some(u=>base.uses.includes(u))).slice(0,2);
+  if(!extra.length){toast("同じ材料の別案が見つかりませんでした");return;}
+  extra.forEach(r=>{ if(!currentMeals.find(m=>m.id===r.id)) currentMeals.push(r); });
+  toast(`「${base.name}」と同じ材料であと${extra.length}日分を追加しました`);
+  sortMeals(sortKey);
+}
+
+/* ================= ⑥ shopping list ================= */
+function buildShop(){
+  const ul=document.getElementById('shopList');
+  const chosen = currentMeals.filter(r=>picked.has(r.id));
+  if(!chosen.length){ul.innerHTML='<li style="color:var(--ink-soft)">上で「これにする」を選ぶと出ます。</li>';return;}
+  const map={};
+  chosen.forEach(r=>r.need.forEach(n=>{
+    if(foods.includes(n.n))return;         // 冷蔵庫にある物は除く
+    map[n.n]=map[n.n]?map[n.n]+"／"+n.a:n.a;
+  }));
+  const keys=Object.keys(map);
+  if(!keys.length){ul.innerHTML='<li style="color:var(--leaf);font-weight:700">✓ 足りない物はありません。冷蔵庫の食材で作れます！</li>';return;}
+  ul.innerHTML=keys.map(k=>`<li><input type="checkbox"><span>${k}</span><span class="amt">${map[k]}</span></li>`).join('');
+}
+
+/* ================= ⑩ leftover ================= */
+function fillLeftover(){
+  const sel=document.getElementById('leftoverSel');
+  if(!sel)return;
+  sel.innerHTML=foods.map(f=>`<option>${f}</option>`).join('');
+}
+function useUp(){
+  const item=document.getElementById('leftoverSel').value;
+  const SRC = (AI_RECIPES && AI_RECIPES.length) ? AI_RECIPES : RECIPES;
+  const hits=SRC.filter(r=>r.uses.includes(item)||r.ing.some(i=>i[0]===item));
+  const out=document.getElementById('leftoverOut');
+  const ideas = hits.length
+    ? hits.slice(0,3).map(r=>`<div class="idea">🍳 <b>${r.name}</b>（${r.time}分・約${r.cost}円）に使えます</div>`).join('')
+    : `<div class="idea">「${item}」は、みそ汁やスープ、炒め物に入れると使い切りやすいです。</div>`;
+  out.innerHTML = `<div style="font-weight:800;margin-bottom:2px">「${item}」の使い切りアイデア</div>${ideas}`;
+  out.style.display='block';
+}
+
+/* ================= infographic prompt ================= */
+function buildPrompt(){
+  const chosen = currentMeals.filter(r=>picked.has(r.id));
+  const meals = (chosen.length?chosen:currentMeals);
+  const blocks = meals.map((r,i)=>{
+    const head = rangeDays===7?(i+1)+"日目":"献立"+(i+1);
+    const ing = r.ing.map(x=>`${x[0]} ${x[1]}`).join("、");
+    const steps = r.steps.map((s,n)=>`${n+1}. ${s}`).join("　");
+    return `【${head}】${r.name}
+・調理時間：${r.time}分／カロリー：${r.kcal}kcal／たんぱく質：${r.protein}g
+・材料：${ing}
+・作り方：${steps}
+・子ども向け：${r.kid}`;
+  }).join("\n\n");
+
+  const p =
+`A4サイズ（縦）で印刷できる、料理の「献立表」インフォグラフィックを作ってください。
+
+■ 用紙・レイアウト
+- A4縦（210×297mm）にちょうど収まるサイズで作る
+- 家庭のプリンターで印刷し、冷蔵庫に貼って使う想定
+- 文字は大きめ、シニアでも読みやすい配色とレイアウト
+- ${rangeDays===7?"7日分を1枚に並べたカレンダー風":"3つの献立をカード風に並べる"}
+
+■ かならず入れる内容（各料理ごと）
+- 料理名
+- 調理時間・カロリー・たんぱく質量
+- 材料（分量つき）
+- ★作り方の手順（番号つきで必ず記載してください。これは省略しないこと）★
+- 子ども向けのひとことアレンジ
+
+■ デザイン
+- あたたかい手描き風、やさしいクリーム色の背景
+- 料理ごとに小さなイラストアイコン
+
+■ 献立データ
+${blocks}
+
+日本語で、A4縦1枚に印刷できる形にまとめてください。作り方の手順は必ず全部載せてください。`;
+  document.getElementById('promptBox').value=p;
+}
+function copyPrompt(){
+  const t=document.getElementById('promptBox'); t.select();
+  navigator.clipboard.writeText(t.value).then(()=>toast("コピーしました！画像生成AIに貼れます"))
+  .catch(()=>{document.execCommand('copy');toast("コピーしました！");});
+}
+
+/* ================= PRINT ================= */
+function doPrint(){
+  const chosen = currentMeals.filter(r=>picked.has(r.id));
+  const meals = chosen.length?chosen:currentMeals;
+  const today=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+  let html=`<div class="p-head"><h1>🍳 わが家の献立表</h1><p>${today}　／　${rangeDays===7?'1週間分':'今日の献立'}</p></div>`;
+  meals.forEach((r,i)=>{
+    html+=`<div class="p-meal">
+      <h3>${rangeDays===7?(i+1)+'日目　':''}${r.name} ${r.emoji}</h3>
+      <div>
+        <span class="p-stat">⏱️ ${r.time}分</span>
+        <span class="p-stat">🧽 洗い物 ${r.wash}コ</span>
+        <span class="p-stat">💰 約${r.cost}円</span>
+        <span class="p-stat">🔥 ${r.kcal}kcal</span>
+        <span class="p-stat">💪 たんぱく質 ${r.protein}g</span>
+      </div>
+      <div class="p-cols">
+        <div><h4>材料</h4><ul>${r.ing.map(x=>`<li>${x[0]} ${x[1]}</li>`).join('')}</ul></div>
+        <div><h4>作り方</h4><ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+      </div>
+      <div class="p-kid">🧒 子ども向け：${r.kid}</div>
+    </div>`;
+  });
+  document.getElementById('printsheet').innerHTML=html;
+  window.print();
+}
+
+/* ================= toast ================= */
+let tmr;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(tmr); tmr=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ================= init ================= */
+renderFoods();
+renderQuick();
+</script>
+</body>
+</html>
